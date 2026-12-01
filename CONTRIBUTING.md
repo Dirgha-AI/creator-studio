@@ -25,6 +25,6 @@ Include in your PR description:
 
 ## Questions
 
-- Issues: https://github.com/dirghaai/creator-studio/issues
+- Issues: https://github.com/Dirgha-AI/creator-studio/issues
 - Security: security@dirgha.ai
 - General: team@dirgha.ai

@@ -10,7 +10,7 @@ assignees: ''
 Before opening a question:
 
 1. Search the README and docs.
-2. Search existing Discussions — https://github.com/dirghaai/creator-studio/discussions
+2. Search existing Discussions — https://github.com/Dirgha-AI/creator-studio/discussions
 3. If neither helps, prefer opening a Discussion over an issue.
 -->
 

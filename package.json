@@ -24,9 +24,9 @@
     "@types/pg": "^8.11.11",
     "typescript": "^5.8.3"
   },
-  "homepage": "https://dirgha.ai/creator",
+  "homepage": "https://dirgha.ai",
   "bugs": {
-    "url": "https://github.com/dirghaai/creator-studio/issues"
+    "url": "https://github.com/Dirgha-AI/creator-studio/issues"
   },
   "engines": {
     "node": ">=20.0.0"
@@ -34,6 +34,6 @@
   "author": "Salik Shah <salik@dirgha.ai>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dirghaai/creator-studio.git"
+    "url": "git+https://github.com/Dirgha-AI/creator-studio.git"
   }
 }

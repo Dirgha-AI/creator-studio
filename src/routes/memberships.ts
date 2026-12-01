@@ -148,12 +148,13 @@ router.post('/subscriptions/:tier_id/join', async (c) => {
     const stripeClient = new stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2026-01-28.clover' as any });
 
     const customer = await stripeClient.customers.create({ email });
+    const appBaseUrl = process.env.APP_URL || 'https://dirgha.ai/app';
     const session = await stripeClient.checkout.sessions.create({
       customer: customer.id,
       mode: 'subscription',
       line_items: [{ price: tier.stripe_price_id, quantity: 1 }],
-      success_url: `${process.env.APP_URL}/creator/subscribe/success?tier=${tier.id}`,
-      cancel_url: `${process.env.APP_URL}/creator`,
+      success_url: `${appBaseUrl}/creator/subscribe/success?tier=${tier.id}`,
+      cancel_url: `${appBaseUrl}/creator`,
       metadata: { tier_id: tier.id, user_id: user_id ?? '' },
     });
 
