@@ -2,213 +2,72 @@
 
 # Creator Studio
 
-**Creator workspace — agents handle the production, posting, and monetization grind.**
+**Build, publish and get paid as a creator, with agents doing the production work.**
 
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square)](./LICENSE)
-[![Sponsor](https://img.shields.io/badge/sponsor-%E2%99%A1-ec4899?style=flat-square)](https://dirgha.ai/about)
 
 </div>
----
 
-Creator Studio is where you build, post, and monetize as a creator with agents alongside you — run campaigns, sell digital products and memberships, publish apps, manage social channels, and watch your audience without context-switching between ten tools.
+Dirgha is security, control and payment infrastructure for enterprise agents and robots. Creator Studio is an application built on Dirgha: the publishing and monetisation side of the same workspace. It is not a module of the product.
 
-Open-source. Self-hostable. Part of the [Dirgha AI OS](https://github.com/Dirgha-AI/Rama-I-Dirgha-AI-OS).
+## What it is
+
+Creator Studio is where a creator runs campaigns, sells digital products and memberships, publishes apps, schedules social posts and watches revenue without switching between ten tools. It is self-hostable and stores its data in your own PostgreSQL.
+
+It is designed to sit next to [Writer Studio](https://github.com/Dirgha-AI/writer-studio): what you write in one can be published from the other.
 
 ## What it does
 
-| Module | Endpoint Prefix | Description |
-|--------|----------------|-------------|
-| **Campaigns** | `/api/creator/campaigns` | Brand campaign creation + creator discovery |
-| **Marketplace** | `/api/creator/marketplace` | Creator marketplace listings |
-| **Digital Products** | `/api/creator/products` | Sell digital downloads |
-| **Memberships** | `/api/creator/memberships` | Subscription tiers |
-| **Samples** | `/api/creator/samples` | Content sample management |
-| **Reviews** | `/api/creator/reviews` | Creator review system |
-| **Creator Apps** | `/api/creator/apps` | App publishing + discovery |
-| **Creator Profile** | `/api/creator/profile` | Creator profile management |
-| **Public Profile** | `/api/creator/profile-pub` | Public creator pages |
-| **Dashboard** | `/api/creator/dashboard` | Revenue + analytics overview |
-| **Social Integration** | `/api/creator/social` | Cross-platform post scheduling |
-| **Newsletter** | `/api/creator/newsletter` | Newsletter content suggestions |
-| **Writer Integration** | `/api/creator/writer` | Writer Studio content bridge |
-| **Avatar Checkout** | `/api/creator/avatar` | AI avatar training checkout |
-| **App Publisher** | `/api/creator/app-publisher` | App store publishing flow |
+- **Runs campaigns and a marketplace.** Brand campaign creation with creator discovery, marketplace listings, and content samples attached to a profile.
+- **Sells things.** Digital downloads, subscription membership tiers, and an app publishing and discovery flow.
+- **Publishes everywhere.** Multi-channel post scheduling, a newsletter surface that drafts from your own material, and a bridge that pulls content straight from Writer Studio.
+- **Shows the money.** A dashboard with revenue and analytics, per product and per channel.
+- **Keeps a public face.** A public creator profile page, separate from the private profile you manage.
+- **Handles reviews and avatars.** A creator review flow, and checkout for creator AI persona assets (distinct from the Dirgha Avatars module).
+
+## How it works
+
+```text
+content (Writer Studio · uploads · samples)
+        │
+        ▼
+campaigns · products · memberships · apps
+        │
+        ├──▶ payments and payouts
+        ├──▶ social scheduling
+        └──▶ dashboard (revenue, analytics)
+```
+
+The server is a TypeScript API in front of PostgreSQL, with one module per endpoint prefix under `src/`. Payment and social providers are configured by environment variable, and each integration is optional.
 
 ## Quick start
+
+Node.js 22 or newer and PostgreSQL.
 
 ```bash
 git clone https://github.com/Dirgha-AI/creator-studio.git
 cd creator-studio
 npm install
 
-# Required
 export DATABASE_URL=postgres://user:pass@host:5432/creator
-
-# Auth
-export CREATOR_API_KEYS=key1,key2   # comma-separated allowlist
-# or: CREATOR_OPEN=true             # open mode (no auth, dev only)
+export CREATOR_API_KEYS=key1,key2   # or CREATOR_OPEN=true for local development
 
 npm run dev
 ```
 
-Server starts on port 3012 (override with `PORT=...`).
+## Deployment notes
 
-## Configuration
-
-```bash
-# Database
-DATABASE_URL=postgres://...          # required
-
-# Auth
-CREATOR_API_KEYS=key1,key2,key3      # Bearer token allowlist
-CREATOR_OPEN=true                    # disable auth (dev only)
-
-# Payments
-STRIPE_SECRET_KEY=sk_...             # Stripe for avatar training checkout
-APP_URL=https://dirgha.ai/app        # redirect base for Stripe sessions
-
-# Optional
-PORT=3012                            # default port
-```
-
-## Auth
-
-Default auth reads `CREATOR_API_KEYS`. Each request must include:
-
-```http
-Authorization: Bearer <api-key>
-```
-
-Or bypass with `CREATOR_OPEN=true` (for local dev only).
-
-Replace `src/middleware/auth.ts` to wire in Supabase, Firebase, Better-auth, or any other system. The interface is minimal:
-
-```typescript
-export async function getUser(c: Context): Promise<AuthUser | null>
-```
-
-## Source structure
-
-```
-src/
-├── server.ts              # Hono server + route registration
-├── routes/                # 16 route files (one per domain)
-│   ├── campaigns.ts       # Brand campaign + creator discovery
-│   ├── creator-marketplace.ts  # Marketplace listings
-│   ├── digital-products.ts     # Digital product sales
-│   ├── memberships.ts     # Subscription tiers
-│   ├── samples.ts         # Content samples
-│   ├── reviews.ts         # Review system
-│   ├── creator-apps.ts    # App management
-│   ├── creator-profile.ts # Profile CRUD
-│   └── ...                # 8 more
-├── services/
-│   ├── neon.ts            # Postgres connection pool
-│   ├── redis-client.ts    # Redis client (stub for dev)
-│   ├── credit-manager.ts  # Credit deduction hooks
-│   ├── stripe.ts          # Stripe checkout
-│   ├── content-repurposer.ts   # AI content repurposing
-│   ├── hashtag-generator.ts    # Platform hashtag optimization
-│   ├── timing-optimizer.ts     # Post timing AI
-│   ├── trend-detector.ts       # Trend analysis
-│   └── viral-predictor.ts      # Viral potential scoring
-├── interfaces/
-│   └── ContentTypes.ts    # Shared content type definitions
-└── middleware/
-    ├── auth.ts            # Auth (replace with your system)
-```
-
-## Development
-
-```bash
-npm install
-npm run dev          # tsx watch src/server.ts (hot-reload)
-npm run build        # tsc → dist/
-npm run typecheck    # 0 errors
-```
-
-## Contributing
-
-Read [`CONTRIBUTING.md`](./CONTRIBUTING.md). New monetization adapters and social platform integrations are especially welcome.
-
-## Sister projects in the Dirgha OS
-
-This repo is one of several products under the [Dirgha AI OS](https://github.com/Dirgha-AI/Rama-I-Dirgha-AI-OS) umbrella. Each repo stands on its own; together they compose a full stack for builders.
-
-| Repo | What it does | License |
-|---|---|---|
-| [`Rama-I-Dirgha-AI-OS`](https://github.com/Dirgha-AI/Rama-I-Dirgha-AI-OS) | Vision & roadmap for our agentic, sovereign AI operating system. | Apache-2.0 |
-| [`dirgha`](https://github.com/Dirgha-AI/dirgha) | AI coding agent, loopback gateway, host execution, and MuJoCo robotics harness. | Apache-2.0 |
-| [`lokahi`](https://github.com/Dirgha-AI/lokahi) | Fail-closed runtime policy gate for MCP tool calls and VLA robots. | Apache-2.0 |
-| [`writer-studio`](https://github.com/Dirgha-AI/writer-studio) | Long-form writing studio — science, fiction, screenplays, research. | Apache-2.0 |
-| [`abundance`](https://github.com/Dirgha-AI/abundance) | Non-custodial agent spend bounds and payment rails. | Apache-2.0 |
-| [`arniko`](https://github.com/Dirgha-AI/arniko) | Pre-release code, IaC, container, and supply-chain verification scanner. | Apache-2.0 OR MPL-2.0 |
-
-Visit the umbrella org at [github.com/Dirgha-AI](https://github.com/Dirgha-AI) or the product site at [dirgha.ai](https://dirgha.ai).
-
-## License
-
-**Apache License 2.0** — free for any use: personal, commercial, research, hosted, redistributed. No hidden restrictions, no conversion clause. Full text in [`LICENSE`](./LICENSE).
-
-**Dirgha LLC owns the “Dirgha” name, logo, and product family** as registered trademarks. The code is open — the brand isn't. Forks of this repository must rename the product and remove Dirgha branding before distribution. Reasonable nominative use (“a fork of Creator Studio”) is fine.
-
-See [`LICENSE`](./LICENSE) and [`NOTICE.md`](./NOTICE.md) for the full legal text. Related documents:
-
-- [`SECURITY.md`](./SECURITY.md) — vulnerability disclosure policy.
-- [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) — Contributor Covenant 2.1.
-- [`SUPPORT.md`](./SUPPORT.md) — where to ask for help.
-- [`CONTRIBUTING.md`](./CONTRIBUTING.md) — how to send a PR.
-
-
-## Contribute
-
-- **Code** — fork, branch, PR against `main`. Recipes in [`CONTRIBUTING.md`](./CONTRIBUTING.md).
-- **Bugs** — file an issue using the [bug template](https://github.com/Dirgha-AI/creator-studio/issues/new?template=bug.md).
-- **Features** — file an issue using the [feature template](https://github.com/Dirgha-AI/creator-studio/issues/new?template=feature.md).
-- **Questions** — open a [Discussion](https://github.com/Dirgha-AI/creator-studio/discussions) rather than an issue.
-- **Security** — email `hello@dirgha.ai` *(include `SECURITY` in the subject line)*. Do NOT file a public issue for vulnerabilities.
-- **Sponsor** — [dirgha.ai/about](https://dirgha.ai/about) · [OpenCollective](https://opencollective.com/dirgha).
-- **First-time contributor?** Your first PR will ask you to sign the CLA (see [`CLA.md`](./CLA.md)). Small doc fixes don't need one.
+- **Self-hosted application.** You run the server and hold the relationships with your audience and your payment provider.
+- **`CREATOR_OPEN=true` disables auth.** Development only.
+- **Payments are a provider integration.** Tax, refunds, chargebacks and payouts follow the provider's rules, and Creator Studio does not hold funds.
+- **Social scheduling depends on third-party APIs.** A third-party service that changes its posting rules requires an adapter update.
+- **Analytics are what the provider reports.**
 
 ## Links
 
-| | |
-|---|---|
-| Website | [https://dirgha.ai](https://dirgha.ai) |
-| Repository | [github.com/Dirgha-AI/creator-studio](https://github.com/Dirgha-AI/creator-studio) |
-| Issues | [github.com/Dirgha-AI/creator-studio/issues](https://github.com/Dirgha-AI/creator-studio/issues) |
-| Discussions | [github.com/Dirgha-AI/creator-studio/discussions](https://github.com/Dirgha-AI/creator-studio/discussions) |
-| Security | `hello@dirgha.ai` |
-| Enterprise | `hello@dirgha.ai` |
-| Press / general | `hello@dirgha.ai` |
+- **API reference:** [README §What it does](README.md#what-it-does) lists every endpoint prefix
+- **Sibling application:** [Writer Studio](https://github.com/Dirgha-AI/writer-studio)
+- **Dirgha:** [github.com/Dirgha-AI/dirgha](https://github.com/Dirgha-AI/dirgha)
+- **Security:** email [hello@dirgha.ai](mailto:hello@dirgha.ai) with `SECURITY` in the subject
 
----
-
-**Creator Studio** is part of the Dirgha OS — open-source infrastructure for builders, shipped by a small bootstrapped team.
-
-Built by [Dirgha LLC](https://dirgha.ai) in India. Open to the world.
-
-Released under **Apache-2.0** · Copyright © 2026 Dirgha LLC · All third-party trademarks are property of their owners.
-
----
-
-## 🌐 The Dirgha Ecosystem
-
-**[Dirgha AI OS](https://github.com/Dirgha-AI/Rama-I-Dirgha-AI-OS)** — the agentic operating system. *Accelerate Abundance.*
-
-| Repo | What it does |
-|---|---|
-| [Rama-I-Dirgha-AI-OS](https://github.com/Dirgha-AI/Rama-I-Dirgha-AI-OS) | Vision & roadmap for our agentic, sovereign AI operating system |
-| [dirgha](https://github.com/Dirgha-AI/dirgha) | Local coding agent, loopback gateway, host execution, and MuJoCo robotics harness |
-| [lokahi](https://github.com/Dirgha-AI/lokahi) | Deterministic policy gate for MCP tool calls and VLA robots |
-| [writer-studio](https://github.com/Dirgha-AI/writer-studio) | Long-form writing studio — science, fiction, screenplays, research |
-| [creator-studio](https://github.com/Dirgha-AI/creator-studio) | Creator workspace — agents for production, posting, monetization |
-| [abundance](https://github.com/Dirgha-AI/abundance) | Non-custodial agent spend bounds and payment rails |
-| [arniko](https://github.com/Dirgha-AI/arniko) | Pre-release code, IaC, container, and supply-chain verification scanner |
-| [.github](https://github.com/Dirgha-AI/.github) | Org profile and community configuration |
-
-- **Live platform:** [dirgha.ai](https://dirgha.ai) — chat, IDE, writer, research, library, marketplace, creator, education, manufacturing
-- **Organization:** [github.com/Dirgha-AI](https://github.com/Dirgha-AI)
-- **Partnerships:** [hello@dirgha.ai](mailto:hello@dirgha.ai)
-
-*Dirgha — Accelerate Abundance. Built in India, for the world.*
+Apache-2.0.
