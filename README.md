@@ -1,4 +1,5 @@
 <div align="center">
+  <img src="assets/banner.png" alt="Creator Studio for campaigns, commerce, publishing, and revenue analytics" width="100%">
 
 # Creator Studio
 
